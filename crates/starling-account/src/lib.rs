@@ -42,6 +42,10 @@ const RENEW_BEFORE: u64 = 3600;
 /// The Azure app: `STARLING_MSA_CLIENT_ID` overrides Starling's own (a test app); empty means
 /// none.
 pub fn client_id() -> Option<String> {
+    if cfg!(target_os = "android") {
+        // This fork has no Microsoft app registration. Local profiles remain available.
+        return None;
+    }
     match std::env::var("STARLING_MSA_CLIENT_ID") {
         Ok(id) => Some(id.trim().to_owned()).filter(|id| !id.is_empty()),
         Err(_) => Some(CLIENT_ID.to_owned()),

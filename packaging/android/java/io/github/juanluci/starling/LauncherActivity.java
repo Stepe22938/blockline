@@ -59,7 +59,14 @@ public final class LauncherActivity extends Activity {
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            play();
+                            File open = new File(getFilesDir(), "launcher-open");
+                            if (open.exists()) {
+                                open.delete();
+                                new File(getFilesDir(), "launcher-play").delete();
+                                showHome();
+                            } else {
+                                play();
+                            }
                         }
                     });
                 }
@@ -82,8 +89,14 @@ public final class LauncherActivity extends Activity {
                     .putExtra(StartupRecovery.RECOVERY, true));
             finish();
         } else {
-            play();
+            showHome();
         }
+    }
+
+    private void showHome() {
+        new LauncherHome(this, new Runnable() {
+            @Override public void run() { play(); }
+        }).show();
     }
 
     private void play() {

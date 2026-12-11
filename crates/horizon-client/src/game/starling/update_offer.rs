@@ -171,6 +171,11 @@ impl Game<'_> {
     /// Once at start (the check, in the background), then the download while it runs.
     pub(super) fn poll_update_offer(&mut self) {
         let offer = &mut self.update_offer;
+        // A fork must not offer the upstream app's releases as its own updates.
+        if std::env::var_os("BLOCKLINE_UPSTREAM_UPDATE_TEST").is_none() {
+            offer.started = true;
+            return;
+        }
         if !offer.started {
             offer.started = true;
             // An update installed, or one left: the APK goes.
