@@ -11,12 +11,13 @@ import android.net.Uri;
 import android.os.Build;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.FrameLayout;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 import java.io.File;
 import java.io.FileInputStream;
@@ -29,7 +30,7 @@ import org.json.JSONObject;
 
 /** The phone's local-profile launcher. The game and its setup remain Starling's native build. */
 final class LauncherHome {
-    private static final int BACKGROUND = 0xFF181A1D;
+    private static final int BACKGROUND = 0xFF171717;
     private static final int SURFACE = 0xFF262A2E;
     private static final int MUTED = 0xFFADBAAC;
     private static final int GREEN = 0xFF3C8527;
@@ -66,83 +67,91 @@ final class LauncherHome {
         }
 
         LinearLayout page = new LinearLayout(activity);
-        page.setOrientation(LinearLayout.VERTICAL);
+        page.setOrientation(LinearLayout.HORIZONTAL);
         page.setBackgroundColor(BACKGROUND);
-        page.addView(header());
-        page.addView(hero(), new LinearLayout.LayoutParams(-1, 0, 1));
-        page.addView(footer());
+        page.addView(sidebar(), new LinearLayout.LayoutParams(dp(134), -1));
+        LinearLayout content = new LinearLayout(activity);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.addView(hero(), new LinearLayout.LayoutParams(-1, 0, 1));
+        content.addView(footer(), new LinearLayout.LayoutParams(-1, dp(96)));
+        page.addView(content, new LinearLayout.LayoutParams(0, -1, 1));
         activity.setContentView(page);
         refresh();
     }
 
-    private View header() {
-        LinearLayout row = new LinearLayout(activity);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(24), dp(8), dp(24), dp(8));
-        row.setBackgroundColor(0xFF202428);
-        TextView title = text(activity.getString(R.string.launcher_title), 21, Color.WHITE, true);
-        row.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
-        profile = text("", 14, Color.WHITE, true);
-        profile.setPadding(dp(15), dp(9), dp(15), dp(9));
-        profile.setBackground(shape(SURFACE, 5, 0xFF50575A));
+    private View sidebar() {
+        LinearLayout side = new LinearLayout(activity);
+        side.setOrientation(LinearLayout.VERTICAL);
+        side.setPadding(dp(12), dp(12), dp(10), dp(8));
+        side.setBackgroundColor(BACKGROUND);
+        TextView brand = text(activity.getString(R.string.launcher_title), 15, Color.WHITE, true);
+        brand.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        side.addView(brand);
+        TextView edition = text(activity.getString(R.string.launcher_edition), 10, MUTED, true);
+        edition.setPadding(0, dp(3), 0, dp(22));
+        side.addView(edition);
+        TextView home = text(activity.getString(R.string.launcher_home), 12, Color.WHITE, true);
+        home.setPadding(dp(9), dp(10), 0, dp(10));
+        home.setBackgroundColor(0xFF333333);
+        side.addView(home, new LinearLayout.LayoutParams(-1, -2));
+        TextView profileLabel = text(activity.getString(R.string.launcher_profile_label), 10, MUTED, true);
+        profileLabel.setPadding(dp(9), dp(20), 0, dp(7));
+        side.addView(profileLabel);
+        profile = text("", 12, Color.WHITE, true);
+        profile.setPadding(dp(9), dp(10), dp(5), dp(10));
+        profile.setBackground(shape(SURFACE, 2, 0xFF50575A));
         profile.setOnClickListener(v -> chooseProfile());
-        row.addView(profile);
-        return row;
+        side.addView(profile, new LinearLayout.LayoutParams(-1, -2));
+        TextView source = text(activity.getString(R.string.launcher_source), 10, MUTED, false);
+        source.setPadding(dp(9), dp(20), 0, dp(8));
+        source.setOnClickListener(v -> activity.startActivity(new Intent(Intent.ACTION_VIEW,
+                Uri.parse("https://github.com/Stepe22938/blockline"))));
+        side.addView(source);
+        return side;
     }
 
     private View hero() {
-        ScrollView scroll = new ScrollView(activity);
-        scroll.setFillViewport(true);
-        LinearLayout column = new LinearLayout(activity);
-        column.setOrientation(LinearLayout.VERTICAL);
-        column.setGravity(Gravity.CENTER);
-        column.setPadding(dp(24), dp(22), dp(24), dp(22));
-        column.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[] {0xFF1B2B27, 0xFF23382C, 0xFF10191D}));
-
-        TextView edition = text(activity.getString(R.string.launcher_edition), 12, 0xFFD2E4C9, true);
-        edition.setLetterSpacing(0.17f);
-        column.addView(edition);
-        TextView heading = text(activity.getString(R.string.launcher_hero), 38, Color.WHITE, true);
+        FrameLayout banner = new FrameLayout(activity);
+        ImageView art = new ImageView(activity);
+        art.setImageResource(R.drawable.launcher_banner);
+        art.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        banner.addView(art, new FrameLayout.LayoutParams(-1, -1));
+        TextView heading = text(activity.getString(R.string.launcher_hero), 31, Color.WHITE, true);
+        heading.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        heading.setShadowLayer(dp(4), 0, dp(3), Color.BLACK);
         heading.setGravity(Gravity.CENTER);
-        column.addView(heading);
-        TextView subtitle = text(activity.getString(R.string.launcher_subtitle), 14, 0xFFD1DDD0, false);
-        subtitle.setGravity(Gravity.CENTER);
-        column.addView(subtitle);
-        TextView version = text(activity.getString(R.string.launcher_version), 13, MUTED, false);
-        version.setPadding(0, dp(18), 0, 0);
-        column.addView(version);
-        TextView source = text(activity.getString(R.string.launcher_source), 12, 0xFFBCE9B0, false);
-        source.setPadding(dp(8), dp(7), dp(8), dp(7));
-        source.setOnClickListener(v -> activity.startActivity(new Intent(Intent.ACTION_VIEW,
-                Uri.parse("https://github.com/starling-client/starling"))));
-        column.addView(source);
-        scroll.addView(column);
-        return scroll;
-    }
-
-    private View footer() {
-        LinearLayout row = new LinearLayout(activity);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(24), dp(10), dp(24), dp(10));
-        row.setBackgroundColor(0xFF202428);
-        LinearLayout info = new LinearLayout(activity);
-        info.setOrientation(LinearLayout.VERTICAL);
-        TextView label = text(activity.getString(R.string.launcher_profile_label), 12, MUTED, false);
-        info.addView(label);
-        status = text("", 14, Color.WHITE, true);
-        info.addView(status);
-        row.addView(info, new LinearLayout.LayoutParams(0, -2, 1));
+        FrameLayout.LayoutParams titleLayout = new FrameLayout.LayoutParams(-1, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        titleLayout.topMargin = dp(12);
+        banner.addView(heading, titleLayout);
         play = new Button(activity);
         play.setAllCaps(false);
         play.setText(R.string.launcher_play);
         play.setTextColor(Color.WHITE);
-        play.setTextSize(19);
-        play.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        play.setBackground(shape(GREEN, 4, 0xFF72B64A));
+        play.setTextSize(18);
+        play.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        play.setBackground(shape(GREEN, 2, 0xFF2A601C));
         play.setOnClickListener(v -> startGame());
-        row.addView(play, new LinearLayout.LayoutParams(dp(190), dp(54)));
-        return row;
+        FrameLayout.LayoutParams playLayout = new FrameLayout.LayoutParams(dp(142), dp(44), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        playLayout.bottomMargin = dp(9);
+        banner.addView(play, playLayout);
+        return banner;
+    }
+
+    private View footer() {
+        LinearLayout panel = new LinearLayout(activity);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setGravity(Gravity.CENTER);
+        panel.setPadding(dp(10), dp(8), dp(10), dp(8));
+        panel.setBackgroundColor(0xFF55B63D);
+        TextView message = text(activity.getString(R.string.launcher_subtitle), 15, Color.WHITE, true);
+        message.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        message.setGravity(Gravity.CENTER);
+        panel.addView(message);
+        status = text("", 11, 0xFF173C17, true);
+        status.setGravity(Gravity.CENTER);
+        status.setPadding(0, dp(5), 0, 0);
+        panel.addView(status);
+        return panel;
     }
 
     private TextView text(String content, int size, int color, boolean bold) {

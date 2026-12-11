@@ -1,11 +1,12 @@
 <resources>
-    <string name="launcher_title">BLOCKLINE  |  JAVA EDITION</string>
-    <string name="launcher_edition">JAVA EDITION ON ANDROID</string>
-    <string name="launcher_hero">Duniamu menunggu.</string>
-    <string name="launcher_subtitle">Mainkan Minecraft Java di HP dengan mesin Starling.</string>
+    <string name="launcher_title">BLOCKLINE</string>
+    <string name="launcher_edition">JAVA EDITION</string>
+    <string name="launcher_home">BERANDA</string>
+    <string name="launcher_hero">MINECRAFT JAVA</string>
+    <string name="launcher_subtitle">MAIN MINECRAFT JAVA DI HP</string>
     <string name="launcher_version">Berbasis Starling 0.9.0 · Minecraft Java 26.3</string>
-    <string name="launcher_source">Kode sumber Starling ↗</string>
-    <string name="launcher_profile_label">PROFIL AKTIF</string>
+    <string name="launcher_source">KODE SUMBER ↗</string>
+    <string name="launcher_profile_label">PROFIL LOKAL</string>
     <string name="launcher_local_name">%1$s · profil lokal</string>
     <string name="launcher_no_profile">Buat profil lokal untuk mulai</string>
     <string name="launcher_choose_profile">Pilih profil  ▾</string>
