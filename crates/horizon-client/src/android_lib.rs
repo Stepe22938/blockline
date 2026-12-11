@@ -7,6 +7,9 @@
 
 use winit::platform::android::activity::AndroidApp;
 
+#[path = "android_port.rs"]
+mod android_port;
+
 /// NativeActivity's entry point (the manifest's `android.app.func_name`): the game of this
 /// library, or of the build with native mods StarlingActivity loaded in its place.
 ///

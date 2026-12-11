@@ -4,6 +4,10 @@ Blockline is an unofficial Android launcher UI built on [Starling](https://githu
 
 The APK contains no Minecraft game files. Use your own legally obtained Minecraft: Java Edition files as described in the upstream README. Offline profiles can play single player, LAN, and servers that accept offline players.
 
+The launcher offers every Minecraft version supported by this Rust game build: currently **26.3**. Its Install / Play action starts Starling's on-device preparation and downloads the required game files from Mojang. Other Java versions require a corresponding Rust engine and are not offered as if they could run.
+
+The Mods page can import `.hmod` files and inspect a local Fabric, Quilt, Forge, or NeoForge `.jar` using Horizon's `horizon-port-pack` checker. If the checker finds portable content, Blockline creates a `.hmod`, shows what ports and what is skipped, and installs it only after the player chooses to proceed. Java bytecode is never run or translated into Rust; code-only jars are refused. Resource and shader pack `.zip` files use Starling's existing import inbox. The game still owns activation in its Options screens.
+
 ## Build
 
 Follow Starling's build prerequisites in `README.md`: Rust 1.90+, the Android target and cargo-ndk, Android SDK platform 36/build-tools 35.0.0/NDK r28c, JDK 25, and Python 3.10+.

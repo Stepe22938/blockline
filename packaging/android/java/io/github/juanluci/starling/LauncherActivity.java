@@ -32,6 +32,7 @@ import java.io.OutputStream;
  * its old process has ended.
  */
 public final class LauncherActivity extends Activity {
+    private LauncherHome home;
     /** The game's process id: start the game again once it has ended. */
     static final String AFTER = "io.github.juanluci.starling.AFTER";
     /** What the restart screen says while the game starts again (StarlingActivity.restart). */
@@ -94,9 +95,16 @@ public final class LauncherActivity extends Activity {
     }
 
     private void showHome() {
-        new LauncherHome(this, new Runnable() {
+        home = new LauncherHome(this, new Runnable() {
             @Override public void run() { play(); }
-        }).show();
+        });
+        home.show();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (home != null) home.onActivityResult(requestCode, resultCode, data);
     }
 
     private void play() {
